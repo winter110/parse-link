@@ -58,3 +58,25 @@ Secrets 中另设 `ASTERLINK_CONTROL_URL`、`UMENG_APPKEY`；Variables 中设置
 每个平台附件包含各自产物的 `SHA256SUMS.txt`，由已有打包工具生成。下载多个平台时分目录保存校验文件，避免同名文件互相覆盖。验收记录写明 GitHub run URL、提交 SHA、版本、对应平台结果和安装测试；只引用同一次提交的构建结果。本机仍有未提交修改时，远端旧提交的绿灯不能证明这些修改已通过。
 
 手动运行时可将 `targets` 选择为 `android`，仅构建 Android ARM64；选择 `android-windows` 则构建 Android ARM64 与 Windows x64。默认 `all` 和标签触发仍包含 Windows ARM64。无论选择哪些目标，均须通过同一套源码检查与测试。
+
+## 发布渠道：预发布与正式版
+
+`ci.yml` 手动运行时有一个 `release_channel` 选项，决定这次运行发布什么：
+
+| 选项 | tag | 标记 | 用途 |
+| --- | --- | --- | --- |
+| `prerelease`（默认） | `ci-<版本>-<运行号>`，重跑再加 `-attempt-N` | Pre-release | 每次运行独立留档，互不覆盖 |
+| `release` | `v<版本>`，如 `v2.3.5+235` | Latest | 正式版，应用内备用更新能识别 |
+
+两条渠道都没有 `--clobber`。预发布靠运行号保证 tag 唯一；正式版一个版本号只允许发一次，同名 tag 已存在时任务会提前失败并提示先升版本号。
+
+应用内备用更新读的是 `GET /repos/<repo>/releases/latest`，该接口从不返回 pre-release，且 tag 必须能解析成 `v1.2.3+456` 形式。所以 `ci-*` 想改成正式版，**光取消 pre-release 勾选不够**，tag 也要改：
+
+```bash
+# 网页：Releases → 该记录 → Edit release → 取消 "Set as a pre-release"，勾选 "Set as the latest release"
+# 命令行等价操作（同时把 tag 改成正式版格式）
+gh release edit ci-2.3.5-235-7 --tag v2.3.5+235 --prerelease=false --latest
+```
+
+注意备用更新的仓库来自构建期 `ASTERLINK_GITHUB_REPO`（`config/build.community.json` 里为空，community 包因此不查询 GitHub），且只对 Android / Windows / macOS 生效，Linux 包不参与这条链路。
+
