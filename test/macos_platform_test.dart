@@ -68,7 +68,11 @@ void main() {
         '/Applications/文析助手.app/Contents/MacOS/asterlink_gopeed',
       );
       expect(
-        () => desktopDownloadExecutable('/app/program', 'linux'),
+        desktopDownloadExecutable('/app/program', 'linux'),
+        '/app/asterlink_gopeed',
+      );
+      expect(
+        () => desktopDownloadExecutable('/app/program', 'ios'),
         throwsA(isA<AppException>()),
       );
       expect(
