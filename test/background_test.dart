@@ -226,6 +226,7 @@ void main() {
           'backgroundImages': await repo.exportImages(background),
         },
         password,
+        CryptoBox.envelopeRounds,
       ));
       expect(bytes.length, lessThanOrEqualTo(16 * 1024 * 1024));
       final targetStore = StateStore.memory();

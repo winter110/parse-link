@@ -194,7 +194,10 @@ class BackupRepository {
     };
     final bytes = password.isEmpty
         ? await compute(encodePlainBackup, payload)
-        : await compute(encryptBackup, (payload, password));
+        : await compute(
+            encryptBackup,
+            (payload, password, CryptoBox.envelopeRounds),
+          );
     require(bytes.length <= 16 * 1024 * 1024, '备份文件过大，请使用分类备份减少内容');
     return bytes;
   }

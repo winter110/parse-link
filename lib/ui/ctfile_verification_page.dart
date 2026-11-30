@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../app_services.dart';
 import '../core/json.dart';
+import '../domain/auth.dart';
 import '../domain/ctfile_captcha.dart';
 import '../domain/models.dart';
 import '../platform/login_browser.dart';

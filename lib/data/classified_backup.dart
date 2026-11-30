@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import '../core/app_version.dart';
+import '../core/crypto_box.dart';
 import '../core/json.dart';
 import '../domain/background.dart';
 import '../domain/models.dart';
@@ -297,7 +298,10 @@ class ClassifiedBackupRepository {
     }
     final bytes = password.isEmpty
         ? await compute(encodePlainBackup, payload)
-        : await compute(encryptBackup, (payload, password));
+        : await compute(
+            encryptBackup,
+            (payload, password, CryptoBox.envelopeRounds),
+          );
     require(bytes.length <= backupSizeLimit, '备份文件过大，请减少分类或账号');
     RequestScope.checkpoint();
     return bytes;

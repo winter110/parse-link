@@ -636,7 +636,7 @@ class _WebLoginPageState extends State<WebLoginPage>
       (_sameWeb(controller, web) ||
           _windows.any((window) => _sameWeb(window.controller, web)));
 
-  bool _currentPoll(InAppWebViewController web, int poll) =>
+  bool _currentPoll(LoginBrowserPage web, int poll) =>
       _activePoll == poll && _current(web) && !manualOpen;
 
   Future<void> _forgetBrowserCookies({
@@ -942,7 +942,7 @@ class _WebLoginPageState extends State<WebLoginPage>
     if (_target.desktopMode && !_baiduNative) desktopLoginUserScript(),
     if (_target.platform == CloudPlatform.tianyi)
       UserScript(
-        source: TianyiWebLogin.mobileFormScript,
+        source: TianyiWebLogin.formScript,
         injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
         forMainFrameOnly: true,
         allowedOriginRules: const {'https://open.e.189.cn'},
@@ -1403,7 +1403,7 @@ class _WebLoginPageState extends State<WebLoginPage>
   }
 
   Future<String> _readTianyiCredentials(
-    InAppWebViewController web,
+    LoginBrowserPage web,
     int poll,
     String? page,
   ) async {
@@ -1423,7 +1423,7 @@ class _WebLoginPageState extends State<WebLoginPage>
           );
           try {
             final pairs = await cookies!
-                .getCookies(url: WebUri(url), webViewController: web)
+                .getCookies(url: Uri.parse(url), view: web)
                 .timeout(const Duration(seconds: 3));
             if (!_currentPoll(web, poll)) return '';
             successfulReads++;
